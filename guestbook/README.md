@@ -1,20 +1,11 @@
-# 白旗游客留言
+# 白旗留言簿
 
-首页和回执页共用一个公开留言簿。页面从本仓库 Issue #1 读取最近五条评论。发表时，一个无数据库的 Cloudflare Worker 代访客向同一 Issue 添加评论；昵称不是经过验证的身份。评论立即公开，管理员在 #1 中删除不当留言。游客没有账号，不能自行编辑或撤回。不要关闭评论或锁定此 Issue。
+首页和回执页共用本仓库 `guestbook-data` 分支的 `comments.json`。游客通过 Worker 写入，网页按新到旧展示；不依赖 Issue、数据库或登录。每次发表产生一个提交。留言公开，不要填写隐私信息。维护人员编辑该文件即可从网页移除留言；历史 Git 提交仍保留旧版本。不要将数据分支合入 main。
 
-## 首次启用
+## 开启发表
 
-1. 在 GitHub 创建仅限此仓库的 fine-grained personal access token，授予 Issues: Read and write，不授予 Contents 写权限。建议用专用维护账号。令牌到期时在 Worker 中轮换。
-2. 进入仓库的 `guestbook/` 目录，用能管理该 Worker 的 Cloudflare 账号登录并部署：
+1. 在 GitHub 的 Developer settings → Fine-grained tokens 创建令牌。Repository access 只选 `ninjaduck7/surrender-station`，只授予 Contents: Read and write 和默认的 Metadata: Read。不需要 Issues 或 Workflows 权限。
+2. 在仓库根目录运行 `sh guestbook/enable.sh`，在浏览器授权拥有 `zyf230822.workers.dev` 的 Cloudflare 账号。Wrangler 提示输入 secret 时在终端粘贴 GitHub 令牌。不要把令牌写入代码或发到聊天中。
+3. 打开 Pages 网页发表留言，刷新另一页验证。若令牌过期，在此目录运行 `npx wrangler@4 secret put GH_CONTENTS_TOKEN` 更换。
 
-   ```sh
-   npx wrangler@4 login
-   npx wrangler@4 deploy
-   npx wrangler@4 secret put GH_ISSUES_TOKEN
-   ```
-
-   最后一条命令在终端提示时粘贴令牌。不要将令牌写入仓库、Pages 脚本或聊天。配置中不需要数据库；限流绑定按访客 IP 在 Cloudflare 边缘限制每分钟两次提交，并非全球严格计数。
-3. 把部署输出的 HTTPS 地址加上 `/comments`，填入 `assets/comments.js` 顶部的 `endpoint`，推送到 Pages 的 main 分支。若域名改变，同时更新 `wrangler.jsonc` 的 `SITE_ORIGIN` 并重新部署。
-4. 从 Pages 首页发表一条留言，在 #1 和回执页确认可见。留空昵称应显示「访客」。回到 Issue 可以删除这条验收留言。
-
-端点留空时不显示游客表单，仍可以用原有 GitHub 留言入口。Worker 故障时，读留言和领取回执不依赖 Worker，可从「查看全部留言」进入 GitHub。
+Worker 不可用时，页面从公开仓库读取留言，暂停发表。每个 IP 每分钟限发两次（按边缘位置计数）；写入使用文件版本校验并重试并发冲突。文件接近 950 KiB 时应分卷归档并调整读取逻辑。

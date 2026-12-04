@@ -1,10 +1,39 @@
-const issue = 'https://api.github.com/repos/ninjaduck7/surrender-station/issues/1/comments';
+const file = 'https://api.github.com/repos/ninjaduck7/surrender-station/contents/comments.json';
+const branch = 'guestbook-data';
+
+function toBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}
+
+async function save(comment, token) {
+  const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json',
+    Accept: 'application/vnd.github+json', 'User-Agent': 'surrender-station-guestbook' };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const read = await fetch(file + '?ref=' + branch, { headers, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+    if (!read.ok) return false;
+    const record = await read.json();
+    if (record.encoding !== 'base64' || !record.sha) return false;
+    const entries = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(record.content), c => c.charCodeAt(0))));
+    if (!Array.isArray(entries)) return false;
+    entries.unshift(comment);
+    const content = toBase64(JSON.stringify(entries, null, 2) + '\n');
+    if (content.length > 1300000) return false; // Archive before reaching the Contents API inline limit.
+    const write = await fetch(file, { method: 'PUT', headers, signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ message: 'Add guestbook entry', content, branch, sha: record.sha }) });
+    if (write.ok) return true;
+    if (write.status !== 409) return false;
+  }
+  return false;
+}
 
 export default {
   async fetch(request, env) {
     const headers = {
       'access-control-allow-origin': env.SITE_ORIGIN,
-      'access-control-allow-methods': 'POST, OPTIONS',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
       'access-control-allow-headers': 'Content-Type',
       'cache-control': 'no-store', 'vary': 'Origin'
     };
@@ -12,9 +41,20 @@ export default {
     if (new URL(request.url).pathname !== '/comments') return reply(404);
     if (request.headers.get('Origin') !== env.SITE_ORIGIN) return reply(403);
     if (request.method === 'OPTIONS') return reply(204);
+    if (request.method === 'GET') {
+      if (!env.GH_CONTENTS_TOKEN || !env.POST_LIMIT) return reply(503);
+      try {
+        const r = await fetch(file + '?ref=' + branch, { headers: {
+          Authorization: 'Bearer ' + env.GH_CONTENTS_TOKEN, Accept: 'application/vnd.github.raw+json',
+          'User-Agent': 'surrender-station-guestbook' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+        if (!r.ok) return reply(503);
+        const entries = await r.json();
+        return Array.isArray(entries) ? Response.json(entries, { headers }) : reply(503);
+      } catch { return reply(503); }
+    }
     if (request.method !== 'POST') return reply(405);
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return reply(415);
-    if (!env.GH_ISSUES_TOKEN || !env.POST_LIMIT) return reply(503);
+    if (!env.GH_CONTENTS_TOKEN || !env.POST_LIMIT) return reply(503);
 
     let data;
     try {
@@ -40,16 +80,9 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP');
       if (!ip) return reply(503);
       if (!(await env.POST_LIMIT.limit({ key: ip })).success) return reply(429);
-      // Indented plain text keeps guest input out of GitHub Markdown and mentions.
-      const comment = '<!-- whiteflag-guest:v1 -->\n\n    ' + name + '\n\n' +
-        body.split('\n').map(line => '    ' + line).join('\n');
-      const upstream = await fetch(issue, {
-        method: 'POST', signal: AbortSignal.timeout(10000),
-        headers: { Authorization: 'Bearer ' + env.GH_ISSUES_TOKEN, 'Content-Type': 'application/json',
-          Accept: 'application/vnd.github+json', 'User-Agent': 'surrender-station-guestbook' },
-        body: JSON.stringify({ body: comment })
-      });
-      return reply(upstream.status === 201 ? 201 : 503);
+      const comment = { id: crypto.randomUUID(), nickname: name, body, createdAt: new Date().toISOString() };
+      if (!await save(comment, env.GH_CONTENTS_TOKEN)) return reply(503);
+      return Response.json(comment, { status: 201, headers });
     } catch { return reply(503); }
   }
 };
