@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" shape-rendering="crispEdges">
+ <defs>
+  <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M1 1h1v1H1z" fill="#849d7c"/></pattern>
+  <pattern id="scan" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 5h6v1H0z" fill="#324637" opacity=".06"/></pattern>
+ </defs>
+ <path fill="#d9e8bc" d="M0 0h640v210H0z"/>
+ <path fill="url(#grid)" d="M0 0h640v210H0z"/>
+ <g fill="#eabba5"><path d="M400 28h20v4h8v6h6v8h4v18h-4v8h-6v6h-8v4h-20v-4h-8v-6h-6v-8h-4V46h4v-8h6v-6h8z"/></g>
+ <g fill="#a2bc92"><path d="M0 145h20v-9h16v-10h18v-14h20v10h14v9h25v-6h16v-8h23v10h13v10h22v8h39v14H0zm402 8h26v-12h14v-7h14v-13h20v-11h19v12h17v10h26v-6h16v-14h16v-11h15v-9h18v12h14v13h23v44H402z"/></g>
+ <path fill="#b8cd9f" d="M0 151h640v59H0z"/>
+ <g fill="none" stroke="#92ae87" stroke-width="1"><path d="M0 151h640M0 157h640M0 169h640M0 190h640M258 151l-130 59m163-59-60 59m89-59v59m29-59 60 59m-28-59 130 59m-289-59L0 202m416-51 224 54"/></g>
+ <g fill="#47725f"><path d="M97 57h3v7h6v3h-6v7h-3v-7h-6v-3h6zm421-15h2v4h4v2h-4v4h-2v-4h-4v-2h4z"/></g>
+ <g transform="translate(255 24) scale(3)" fill="#223f37">
+  <path fill="#859f7c" d="M3 47h32v1h6v2h-7v1H5v-1h-7v-2h5z"/>
+  <!-- White flag, stitched in three broad folds -->
+  <path d="M36 5h2v39h-2zM38 5h6V4h7v1h5v2h6v12h-7v-2h-6v-1h-5v1h-6z"/>
+  <path fill="#fffae7" d="M38 7h7V6h5v1h5v2h5v8h-4v-2h-7v-1h-6v1h-5z"/>
+  <path fill="#d6d6b8" d="M49 7h2v6h-2zm7 3h2v5h-2z"/>
+  <!-- Tin chassis, antenna, faceplate and boots -->
+  <path d="M14 8h5v4h-1v3h8v2h3v3h2v11h-2v3h-4v2h3v3h4v-4h3v-2h4v7h-3v3h-9v2h-4v2h4v3h-9v-6h-4v5H5v-3h4v-5H6v-7H4v-3H0V20h3v-3h3v-2h10v-3h-2z"/>
+  <path fill="#eba083" d="M15 9h3v2h-3z"/>
+  <path fill="#7dc4ae" d="M6 17h19v2h3v12h-3v2H6v-2H3V20h3z"/>
+  <path fill="#b2edd0" d="M6 17h17v2H6zM3 20h3v9H3z"/>
+  <path d="M7 21h17v1h2v7h-2v1H7v-1H5v-6h2z"/>
+  <path fill="#c6f4a8" d="M9 24h4v2H9zm9 0h4v2h-4z"/>
+  <path fill="#65a998" d="M9 35h13v2h3v5H9z"/>
+  <path fill="#eab297" d="M12 37h6v2h-6zm22 0h3v2h-3z"/>
+  <path fill="#9dd4b6" d="M6 46h6v2H6zm14 0h4v2h-4z"/>
+ </g>
+ <path fill="url(#scan)" d="M0 0h640v210H0z"/>
+</svg>
