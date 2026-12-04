@@ -8,8 +8,14 @@
 <section class="guestbook" id="guestbook" aria-labelledby="guestbook-title">
 <h2 id="guestbook-title">白旗留言簿</h2><p>下一版，你想让它变得哪里不一样？</p>
 <p class="note" role="status" id="comment-status">留言同步中…</p><ul id="comments" hidden></ul>
-<a class="write" href="https://github.com/ninjaduck7/surrender-station/issues/1#issuecomment-new">去 GitHub 留言 ↗</a>
+<form id="guest-form" hidden>
+<label for="guest-body">留言</label><textarea id="guest-body" name="body" rows="3" maxlength="360" required></textarea>
+<label for="guest-name">昵称（选填）</label><input id="guest-name" name="nickname" maxlength="24" autocomplete="off">
+<small>公开留言，无需登录。留空昵称将显示为「访客」。</small>
+<button class="write" type="submit">发表留言</button><span class="note" role="status" id="guest-result"></span>
+</form>
+<a id="guest-fallback" class="write" href="https://github.com/ninjaduck7/surrender-station/issues/1#issuecomment-new">去 GitHub 留言 ↗</a>
 <a class="all" href="https://github.com/ninjaduck7/surrender-station/issues/1">查看全部留言</a>
-<small>公开留言，发表需登录 GitHub。</small></section>
+</section>
 <script defer src="assets/comments.js"></script>
 <footer><span>WHITE FLAG BUREAU</span><span>仅供娱乐 · VOL. 01</span></footer></main></body></html>
